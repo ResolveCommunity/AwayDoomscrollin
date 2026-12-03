@@ -77,6 +77,7 @@
     <string name="main_protection_mode">Modo de protección</string>
     <string name="main_balanced_2">Equilibrado</string>
     <string name="main_strict_2">Estricto</string>
+    <string name="main_mode_recommended">Recomendado</string>
     <string name="main_turn_on_protection">Activar la protección</string>
     <string name="main_accessibility_is_required_for_protection_notific">La accesibilidad es necesaria para la protección. Las notificaciones son opcionales.</string>
     <string name="main_used_to_detect_protected_apps_and">Se usa para detectar las apps protegidas y tapar el feed o llevarte a una pantalla segura.</string>
@@ -430,7 +431,7 @@
         <item quantity="other">Llegaste al nivel %1$s con una racha de al menos %2$d días.</item>
     </plurals>
     <string name="release_notice_title">Novedades de la versión %1$s</string>
-    <string name="release_notice_body">• La app ya está disponible en francés, italiano, español, ruso y coreano.\n\n• Instagram: activa Abrir en Mensajes en la pestaña Apps y Instagram se abrirá directamente en tus mensajes.\n\n• Las cortinas se quitan mucho más rápido al abrir Mensajes, un perfil o tus notificaciones, y el feed se tapa antes cuando vuelves atrás.\n\n• Equilibrado: tus historias ya no se tapan ni un momento, y al tocar Inicio vuelven las historias y la barra superior.\n\n• Las notificaciones de estado solo vibran cuando la protección se detiene.\n\n• YouTube: un Short abierto desde un canal o una lista ya no se cierra al instante.\n\n• Si tu teléfono detiene la protección en segundo plano, ahora una notificación te avisa en aproximadamente un minuto.</string>
+    <string name="release_notice_body">• Corregido: en Instagram, el feed se veía alrededor de la nueva barra de pestañas. Ahora la cortina la rodea en Inicio, en Explorar y, en modo Estricto, en los perfiles.\n\n• Corregido: en modo Equilibrado, los Reels abiertos desde un enlace en otra app o desde una historia se cerraban al instante. Si deslizas al siguiente, vuelves atrás como antes.\n\n• Corregido: los pasos para crear una cuenta nueva de Instagram quedaban tapados, y elegir la portada de tus historias destacadas se cerraba al instante.\n\n• Añadido: la etiqueta «Recomendado» bajo el modo Estricto en la configuración.\n\n• Mejorado: cuando tu teléfono detiene la protección, el registro de diagnóstico ahora guarda el motivo completo.</string>
     <string name="release_notice_thanks">Gracias a todas las personas que nos enviaron una solicitud de soporte. Muchos de estos cambios surgieron de esos mensajes.</string>
     <string name="main_feedback_reply_note">Solemos responder en un día, a la dirección desde la que envíes este correo. Revisa esa bandeja de entrada, y el spam, para no perderte la respuesta.</string>
     <string name="main_feedback_attach_log">Adjuntar el registro de diagnóstico (recomendado)</string>

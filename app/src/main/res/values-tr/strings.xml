@@ -76,6 +76,7 @@
     <string name="main_protection_mode">Koruma modu</string>
     <string name="main_balanced_2">Dengeli</string>
     <string name="main_strict_2">Sert</string>
+    <string name="main_mode_recommended">Önerilen</string>
     <string name="main_turn_on_protection">Korumayı aç</string>
     <string name="main_accessibility_is_required_for_protection_notific">Koruma için erişilebilirlik izni gerekir. Bildirimler isteğe bağlıdır.</string>
     <string name="main_used_to_detect_protected_apps_and">Korunan ekranları tanımak, perdeyi göstermek veya güvenli ekrana dönmek için cihazınızda kullanılır.</string>
@@ -418,7 +419,7 @@
         <item quantity="other">En az %2$d günlük seriyle %1$s. kademeye ulaştınız.</item>
     </plurals>
     <string name="release_notice_title">%1$s sürümünde neler yeni</string>
-    <string name="release_notice_body">• Uygulama artık Fransızca, İtalyanca, İspanyolca, Rusça ve Korece de kullanılabiliyor.\n\n• Instagram: Uygulamalar sekmesinde \"Mesajlar\'da aç\" ayarını açarsanız Instagram mesajlarınızla başlar.\n\n• Mesajlar\'ı, bir profili ya da bildirimlerinizi açtığınızda perdeler çok daha hızlı kalkıyor; geri döndüğünüzde akış daha erken kapanıyor.\n\n• Dengeli: Hikâyeleriniz artık bir an bile kapanmıyor; Ana Sayfa\'ya dokununca hikâyeler ve üst çubuk geri geliyor.\n\n• Durum bildirimleri yalnızca koruma durduğunda titreşiyor.\n\n• YouTube: Bir kanaldan ya da listeden açılan Short artık hemen kapanmıyor.\n\n• Telefonunuz korumayı arka planda durdurursa artık yaklaşık bir dakika içinde bildirim geliyor.</string>
+    <string name="release_notice_body">• Instagram\'ın yeni alt çubuğunun çevresinde akışın görünmesi düzeltildi. Perde artık çubuğu Ana Sayfa\'da, Keşfet\'te ve Sert modda profillerde sarıyor.\n\n• Dengeli modda, başka bir uygulamadaki bağlantıdan ya da bir hikâyeden açılan Reel\'in hemen kapanması düzeltildi. Sonrakine kaydırınca yine geri dönülüyor.\n\n• Yeni Instagram hesabı açarken kayıt adımlarının perdelenmesi ve kendi öne çıkanınıza kapak seçerken ekranın hemen kapanması düzeltildi.\n\n• Kurulumda Sert modun altına \"Önerilen\" etiketi eklendi.\n\n• Sorun giderme kaydı iyileştirildi: Telefonunuz korumayı durdurduğunda nedeni artık eksiksiz kaydediliyor.</string>
     <string name="release_notice_thanks">Destek talebi gönderen herkese teşekkür ederiz. Bu değişikliklerin çoğu sizin bildirimlerinizden çıktı.</string>
     <string name="main_feedback_reply_note">Genellikle bir gün içinde, bu e-postayı gönderdiğiniz adrese yanıt veriyoruz. Kaçırmamak için o gelen kutusuna ve Spam klasörüne göz atın.</string>
     <string name="main_feedback_attach_log">Sorun giderme kaydını ekle (önerilir)</string>

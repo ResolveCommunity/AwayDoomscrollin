@@ -39,7 +39,7 @@ Instagram and YouTube have two modes. TikTok has a single protection setting.
 
 | App | Both modes | Balanced | Strict |
 |---|---|---|---|
-| Instagram | Home and Explore are covered and the Reels tab is blocked. Messages and account search stay open; the suggested grid under keyword search results is covered. | Profiles, profile posts, Stories, Highlights and your Saved, Liked and Reposted lists stay open. One Reel you open can be watched with its comments; moving to the next video closes it. | Profile posts are covered. Reels, including those shared in messages, Stories and Highlights are blocked. Saved, Liked and Reposted lists are closed. |
+| Instagram | Home and Explore are covered and the Reels tab is blocked. Messages and account search stay open; the suggested grid under keyword search results is covered. | Profiles, profile posts, Stories, Highlights and your Saved, Liked and Reposted lists stay open. One Reel you open from a chat, a profile, a Story or a link in another app can be watched with its comments; moving to the next video closes it. | Profile posts are covered. Reels, including those shared in messages, Stories and Highlights are blocked. Saved, Liked and Reposted lists are closed. |
 | YouTube | Home is covered and the Shorts tab is blocked. Search results, channels, playlists, the You tab and long videos stay open. | Subscriptions stay open. One Short opened from Subscriptions, search, a channel or a link can be watched with its comments; moving to the next video closes it. | Subscriptions are covered. All Shorts are blocked, wherever they are opened. |
 
 TikTok: browsing, messages, profiles, search and comments stay open. The first
@@ -163,7 +163,7 @@ Release builds need a signing key. A release APK built without one is unsigned
 and only useful as a build check.
 
 Changes in the current version are listed in the
-[v1.5.0 release notes](RELEASE_NOTES.md).
+[v1.5.1 release notes](RELEASE_NOTES.md).
 
 ## Contributing and security
 

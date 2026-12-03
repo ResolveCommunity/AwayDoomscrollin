@@ -7,7 +7,9 @@ internal enum class InstagramBalancedReelIngress {
     DIRECT_VIEWER_WINDOW,
     PROFILE_REEL_INTENT,
     COLLECTION_REEL_INTENT,
-    NOTIFICATION_COMMENT_SHEET
+    NOTIFICATION_COMMENT_SHEET,
+    STORY_REEL,
+    LINK_REEL
 }
 
 /**
@@ -85,6 +87,11 @@ internal object InstagramBalancedReelIngressPolicy {
      * v1.4.0 only by accident. A window recreated by a configuration change
      * (fold, rotation) carries the session over once via [rebindAllowed].
      */
+    /** Instagram's activities that open a tapped link (`UrlHandlerActivity`, `ClipsUrlHandlerActivity`). */
+    fun isLinkHandler(activityClass: String?): Boolean =
+        activityClass != null && activityClass.startsWith("com.instagram.") &&
+            activityClass.endsWith("UrlHandlerActivity")
+
     fun keepsVerifiedSession(
         mode: ProtectionMode,
         watching: Boolean,
@@ -109,7 +116,9 @@ internal object InstagramBalancedReelIngressPolicy {
         directIntentPending: Boolean,
         collectionReelIntentWindowId: Int = -1,
         collectionReelIntentPending: Boolean = false,
-        notificationItemWatching: Boolean = false
+        notificationItemWatching: Boolean = false,
+        storyIntentPending: Boolean = false,
+        linkIntentPending: Boolean = false
     ): InstagramBalancedReelIngress {
         if (mode != ProtectionMode.BALANCED || reelsTabTapLatched || mainTabBarVisible) {
             return InstagramBalancedReelIngress.NONE
@@ -149,6 +158,19 @@ internal object InstagramBalancedReelIngressPolicy {
         if (previousScreen == InstagramScreen.COMMENTS_OR_DETAIL && notificationItemWatching &&
             originWindowId >= 0 && viewerWindowId == originWindowId) {
             return InstagramBalancedReelIngress.NOTIFICATION_COMMENT_SHEET
+        }
+        // A Reel a friend shared in their Story: the Story's context menu
+        // ("Watch full reel") opens one Reel with its own Back arrow, the same
+        // deliberate tap as a Reel sent in a chat (support request, 2026-11-30).
+        // The menu is a popup, so the last classified screen can read UNKNOWN
+        // instead of STORY (S23, Instagram 457); the recent Story is the proof.
+        // A Reel link tapped in another app: Instagram's URL handler opens that
+        // one Reel (S23, Instagram 457: ClipsUrlHandlerActivity, no tab bar).
+        // The same deliberate choice as a Reel sent in a chat or a YouTube link.
+        if (linkIntentPending) return InstagramBalancedReelIngress.LINK_REEL
+        if (storyIntentPending && actionBarBackVisible &&
+            (previousScreen == InstagramScreen.STORY || previousScreen == InstagramScreen.UNKNOWN)) {
+            return InstagramBalancedReelIngress.STORY_REEL
         }
         return InstagramBalancedReelIngress.NONE
     }

@@ -1,0 +1,8 @@
+Fixed
+• Instagram: the feed no longer shows around the new tab bar on Home, Explore and Strict profiles.
+• Balanced: a Reel opened from a link in another app or from a Story no longer closes at once.
+• Instagram: creating a new account and choosing your own highlight cover are no longer interrupted.
+Added
+• A "Recommended" label under Strict in setup.
+Improved
+• The troubleshooting log now keeps the full reason when the phone stops protection.

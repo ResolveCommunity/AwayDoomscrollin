@@ -259,7 +259,11 @@ internal object InstagramProtectionEngine {
             // Story camera and its post-capture editor (text, stickers);
             // they publish no title, so only these ids identify them.
             "quick_capture_root_container", "post_capture_button_share_container",
-            "post_capture_compose_view"
+            "post_capture_compose_view",
+            // Choosing a cover for your own highlight (Edit highlight > Edit
+            // cover). Its media_view_pager made it look like someone else's
+            // post, so it was closed at once (S23, Instagram 457, 2026-12-02).
+            "highlights_select_cover_layout_view", "highlights_cover_image_preview"
         )
         val isCreationFlow = (hasBackNav && hasCreationViews) ||
             (hasCreationViews && !ids.hasAny("main_feed_action_bar", "reels_tray_container"))
@@ -359,12 +363,20 @@ internal object InstagramProtectionEngine {
             return InstagramScreen.SEARCH_RESULTS
         }
 
-        if (ids.hasAny(
-                "explore_action_bar",
+        // The generic grid ids alone are not Explore: Instagram's signed-out
+        // sign-up flow (OnboardingActivity, e.g. its reels_tuning step) showed
+        // a grid without any tab bar and got the Explore curtain (S23,
+        // 2026-12-01). They count only inside the main shell, where the tab
+        // bar exists; Explore's own header still decides on its own.
+        val hasMainTabShell = ids.hasAny(
+            "tab_bar", "feed_tab", "clips_tab", "direct_tab", "search_tab", "profile_tab"
+        )
+        if (ids.hasAny("explore_action_bar") ||
+            (hasMainTabShell && ids.hasAny(
                 "layout_recyclerview_parent_container",
                 "grid_card_layout_container",
                 "image_preview"
-            ) || signals.selectedTabs.contains(InstagramTab.SEARCH) ||
+            )) || signals.selectedTabs.contains(InstagramTab.SEARCH) ||
             signals.sourceTab == InstagramTab.SEARCH
         ) {
             return InstagramScreen.EXPLORE

@@ -77,6 +77,7 @@
     <string name="main_protection_mode">보호 모드</string>
     <string name="main_balanced_2">균형</string>
     <string name="main_strict_2">엄격</string>
+    <string name="main_mode_recommended">추천</string>
     <string name="main_turn_on_protection">보호 켜기</string>
     <string name="main_accessibility_is_required_for_protection_notific">보호에는 접근성 권한이 필요해요. 알림은 선택 사항이에요.</string>
     <string name="main_used_to_detect_protected_apps_and">보호 대상 앱을 감지해 가림막을 띄우거나 안전한 화면으로 돌려보낼 때 사용해요.</string>
@@ -419,7 +420,7 @@
         <item quantity="other">%2$d일 이상 연속 기록으로 %1$s단계에 도달했어요.</item>
     </plurals>
     <string name="release_notice_title">%1$s의 새로운 기능</string>
-    <string name="release_notice_body">• 이제 앱을 프랑스어, 이탈리아어, 스페인어, 러시아어, 한국어로 사용할 수 있어요.\n\n• Instagram: 앱 탭에서 메시지로 바로 열기를 켜면 Instagram이 메시지 화면에서 시작돼요.\n\n• 메시지, 프로필, 알림을 열 때 가림막이 훨씬 빨리 사라지고, 다시 돌아가면 피드를 더 빨리 가려요.\n\n• 균형: 이제 스토리가 잠깐 가려지지 않으며, 홈을 누르면 스토리와 상단 바가 다시 나타나요.\n\n• 상태 알림은 보호가 멈췄을 때만 진동해요.\n\n• YouTube: 채널이나 목록에서 연 Shorts가 바로 닫히지 않아요.\n\n• 휴대전화가 백그라운드에서 보호를 멈추면 이제 1분쯤 안에 알림이 와요.</string>
+    <string name="release_notice_body">• Instagram의 새 하단 탭 바 주변으로 피드가 보이던 문제를 고쳤어요. 이제 홈, 탐색, 그리고 엄격 모드의 프로필에서 가림막이 탭 바를 감싸요.\n\n• 균형 모드에서 다른 앱의 링크나 스토리에서 연 릴스가 바로 닫히던 문제를 고쳤어요. 다음 릴스로 넘기면 예전처럼 이전 화면으로 돌아가요.\n\n• 새 Instagram 계정을 만드는 단계가 가려지던 문제와, 내 하이라이트의 커버를 고르는 화면이 바로 닫히던 문제를 고쳤어요.\n\n• 처음 설정할 때 엄격 모드 아래에 \'추천\' 표시를 추가했어요.\n\n• 휴대전화가 보호를 멈추면 문제 해결 기록에 그 이유가 빠짐없이 남도록 개선했어요.</string>
     <string name="release_notice_thanks">지원 요청을 보내 주신 모든 분께 감사드려요. 이번 변경 사항 중 많은 부분이 여러분의 신고에서 나왔어요.</string>
     <string name="main_feedback_reply_note">보통 하루 안에, 이 이메일을 보낸 주소로 답장을 드려요. 놓치지 않도록 받은편지함과 스팸함을 확인해 주세요.</string>
     <string name="main_feedback_attach_log">문제 해결 기록 첨부 (권장)</string>

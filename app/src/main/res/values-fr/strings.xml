@@ -77,6 +77,7 @@
     <string name="main_protection_mode">Mode de protection</string>
     <string name="main_balanced_2">Équilibré</string>
     <string name="main_strict_2">Strict</string>
+    <string name="main_mode_recommended">Recommandé</string>
     <string name="main_turn_on_protection">Activer la protection</string>
     <string name="main_accessibility_is_required_for_protection_notific">L\'accessibilité est nécessaire à la protection. Les notifications sont facultatives.</string>
     <string name="main_used_to_detect_protected_apps_and">Sert à détecter les applications protégées, puis à masquer le fil ou à vous ramener vers un écran sûr.</string>
@@ -430,7 +431,7 @@
         <item quantity="other">Vous avez atteint le palier %1$s avec une série d\'au moins %2$d jours.</item>
     </plurals>
     <string name="release_notice_title">Nouveautés de la version %1$s</string>
-    <string name="release_notice_body">• L\'application est désormais disponible en français, en italien, en espagnol, en russe et en coréen.\n\n• Instagram : activez « Démarrer sur les messages » dans l\'onglet Applications pour qu\'Instagram s\'ouvre directement sur vos messages.\n\n• Le masquage disparaît bien plus vite quand vous ouvrez vos messages, un profil ou vos notifications, et le fil est masqué plus tôt quand vous revenez en arrière.\n\n• Équilibré : vos stories ne sont plus masquées un instant, et toucher Accueil fait réapparaître les stories et la barre du haut.\n\n• Les notifications d\'état ne vibrent plus que lorsque la protection s\'arrête.\n\n• YouTube : un Short ouvert depuis une chaîne ou une liste ne se ferme plus aussitôt.\n\n• Si votre téléphone arrête la protection en arrière-plan, une notification vous prévient désormais en une minute environ.</string>
+    <string name="release_notice_body">• Corrigé : sur Instagram, le fil apparaissait autour de la nouvelle barre d\'onglets. Le masquage l\'entoure désormais sur l\'accueil, dans Explorer et, en mode Strict, sur les profils.\n\n• Corrigé : en mode Équilibré, un Reel ouvert depuis un lien dans une autre application ou depuis une story se fermait aussitôt. Passer au suivant vous ramène toujours en arrière.\n\n• Corrigé : les étapes de création d\'un compte Instagram étaient masquées, et le choix de la couverture de vos propres stories à la une se fermait aussitôt.\n\n• Ajouté : la mention « Recommandé » sous le mode Strict lors de la configuration.\n\n• Amélioré : quand votre téléphone arrête la protection, le journal de dépannage en garde désormais la raison complète.</string>
     <string name="release_notice_thanks">Merci à toutes les personnes qui nous ont envoyé une demande d\'assistance. Beaucoup de ces changements sont nés de vos signalements.</string>
     <string name="main_feedback_reply_note">Nous répondons généralement sous un jour, à l\'adresse depuis laquelle vous envoyez ce message. Surveillez cette boîte de réception, et les spams, pour ne pas manquer notre réponse.</string>
     <string name="main_feedback_attach_log">Joindre le journal de dépannage (recommandé)</string>

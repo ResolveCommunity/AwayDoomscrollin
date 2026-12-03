@@ -123,8 +123,34 @@ internal object SupportDiagnostics {
      * dropped and spaces become underscores so the log keeps the words.
      */
     fun exitDescription(context: Context, description: String?): String? =
-        description?.replace(context.packageName, "")
+        exitDescription(context.packageName, description)
+
+    /**
+     * Other apps' package names never enter the log (privacy policy: the log
+     * holds no names of other apps). A dotted name is kept only when it is
+     * Android itself or a known vendor battery/security manager (the cleaner
+     * that ended protection is the useful part of a kill reason); any other
+     * one becomes `app`.
+     */
+    fun exitDescription(ownPackage: String, description: String?): String? =
+        description?.replace(ownPackage, "")
+            ?.replace(packageNamePattern) { match ->
+                if (isSystemManager(match.value)) match.value else "app"
+            }
             ?.trim()?.replace(Regex("\\s+"), "_")?.takeIf { it.isNotEmpty() }
+
+    private val packageNamePattern = Regex("[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z0-9_]+){2,}")
+    private val systemManagers = listOf(
+        "com.miui.securitycenter", "com.miui.powerkeeper", "com.xiaomi.joyose",
+        "com.samsung.android.lool", "com.samsung.android.sm",
+        "com.oplus.battery", "com.oplus.athena", "com.coloros.safecenter", "com.coloros.oppoguardelf",
+        "com.huawei.systemmanager", "com.hihonor.systemmanager",
+        "com.vivo.abe", "com.iqoo.secure", "com.transsion.phonemaster", "com.oneplus.security"
+    )
+
+    private fun isSystemManager(name: String): Boolean =
+        name.startsWith("com.android.") || name.startsWith("android.") ||
+            systemManagers.any { name == it || name.startsWith("$it.") || name.startsWith("$it:") }
 
     fun exitReason(code: Int): String = when (code) {
         ApplicationExitInfo.REASON_USER_REQUESTED -> "user"

@@ -97,8 +97,8 @@ internal class InstagramFeedOverlayController(
         val view = overlay ?: return
         val bounds = currentBounds ?: return
         try {
-            windowManager?.updateViewLayout(view, layoutParams(curtainWindowBounds(bounds), touchable = true,
-                belowKeyboard = currentCopyKey?.startsWith("EXPLORE:") == true))
+            windowManager?.updateViewLayout(view, layoutParams(curtainWindowBounds(bounds, currentScreen()),
+                touchable = true, belowKeyboard = currentCopyKey?.startsWith("EXPLORE:") == true))
         } catch (e: Exception) {
             Log.e(TAG, "Failed to apply side navigation", e)
         }
@@ -107,12 +107,166 @@ internal class InstagramFeedOverlayController(
         }
     }
 
-    private fun curtainWindowBounds(bounds: Rect): Rect {
-        val rail = sideNavigation ?: return bounds
-        val visible = InstagramSideNavigation.excludeRail(
+    /**
+     * Instagram's floating tab bar (see [InstagramFloatingTabBar]). Feed
+     * curtains keep their logical bounds; only the mounted window
+     * reaches down to the pill, and [floatingPieceWindows] cover its sides and
+     * the gap below it.
+     */
+    private data class FloatingTabBarSample(val barTop: Int, val pill: Rect, val screenBottom: Int)
+
+    private var floatingTabBar: FloatingTabBarSample? = null
+    private val floatingPieceWindows = mutableListOf<Pair<View, Rect>>()
+
+    fun updateFloatingTabBar(barTop: Int?, pill: Rect?, screenBottom: Int) {
+        val sample = if (barTop != null && pill != null) {
+            FloatingTabBarSample(barTop, Rect(pill), screenBottom)
+        } else null
+        if (sample == floatingTabBar) return
+        floatingTabBar = sample
+        val view = overlay ?: return
+        val bounds = currentBounds ?: return
+        if (view.visibility != View.VISIBLE) return
+        val screen = currentScreen()
+        try {
+            windowManager?.updateViewLayout(view, layoutParams(curtainWindowBounds(bounds, screen),
+                touchable = true, belowKeyboard = screen == InstagramScreen.EXPLORE))
+        } catch (e: Exception) {
+            Log.e(TAG, "Failed to apply floating tab bar", e)
+        }
+        updateFloatingPieces(screen, bounds)
+    }
+
+    private fun currentScreen(): InstagramScreen? =
+        currentCopyKey?.substringBefore(':')
+            ?.let { name -> runCatching { InstagramScreen.valueOf(name) }.getOrNull() }
+
+    private fun floatingCover(bounds: Rect, screen: InstagramScreen?): InstagramFloatingTabBar.Cover? {
+        // Every curtain that ends at the old bar top leaves the pill's
+        // surroundings open: Home, Explore, and the Strict profile grid
+        // (S23, 2026-12-02: a profile button showed under the pill).
+        if (screen == null || !InstagramSurfacePolicy.needsCurtain(screen)) return null
+        val bar = floatingTabBar ?: return null
+        return InstagramFloatingTabBar.cover(
             InstagramGeometrySample(bounds.left, bounds.top, bounds.right, bounds.bottom),
-            InstagramGeometrySample(rail.left, rail.top, rail.right, rail.bottom))
-        return Rect(visible.left, visible.top, visible.right, visible.bottom)
+            bar.barTop,
+            InstagramGeometrySample(bar.pill.left, bar.pill.top, bar.pill.right, bar.pill.bottom),
+            bar.screenBottom,
+            tolerance = dp(4)
+        )
+    }
+
+    private fun updateFloatingPieces(screen: InstagramScreen?, bounds: Rect?) {
+        val targets = bounds?.let { logical -> floatingCover(logical, screen) }
+            ?.pieces?.map { Rect(it.left, it.top, it.right, it.bottom) }
+            ?: emptyList()
+        if (floatingPieceWindows.map { it.second } == targets) return
+        val manager = windowManager
+        targets.forEachIndexed { index, target ->
+            val existing = floatingPieceWindows.getOrNull(index)
+            // Below the keyboard like the Explore curtain: a piece must never
+            // cover the search keyboard. Touchable, so the feed slivers around
+            // the pill cannot be scrolled or tapped.
+            val params = layoutParams(target, "AwayDoomscrollin Instagram floating bar piece",
+                touchable = true, belowKeyboard = true)
+            try {
+                if (existing == null) {
+                    val view = View(service).apply {
+                        setBackgroundColor(Color.BLACK)
+                        isClickable = true
+                        importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+                        setOnTouchListener { _, _ -> true }
+                    }
+                    manager?.addView(view, params)
+                    floatingPieceWindows.add(view to Rect(target))
+                } else if (existing.second != target) {
+                    manager?.updateViewLayout(existing.first, params)
+                    floatingPieceWindows[index] = existing.first to Rect(target)
+                }
+            } catch (e: Exception) {
+                Log.e(TAG, "Failed to place floating bar piece $target", e)
+            }
+        }
+        while (floatingPieceWindows.size > targets.size) {
+            val (view, _) = floatingPieceWindows.removeAt(floatingPieceWindows.lastIndex)
+            try { manager?.removeViewImmediate(view) } catch (_: Exception) {}
+        }
+        updateFloatingPillCorners(if (targets.isEmpty()) null else floatingTabBar?.pill)
+        if (ProtectionFlightRecorder.ENABLED) {
+            ProtectionFlightRecorder.record(service, "instagram.floating_bar.pieces",
+                "screen=$screen pieces=$targets pill=${floatingTabBar?.pill}")
+        }
+    }
+
+    private var floatingCornerWindow: Pair<View, Rect>? = null
+
+    /**
+     * Paints the four corners of the pill's rectangle that lie outside its
+     * rounded shape, so the curtain wraps the pill. The window lets every touch
+     * through: the tabs stay reachable and nothing of the pill is covered.
+     */
+    private fun updateFloatingPillCorners(pill: Rect?) {
+        val manager = windowManager
+        val existing = floatingCornerWindow
+        if (pill == null || pill.isEmpty) {
+            if (existing != null) {
+                floatingCornerWindow = null
+                try { manager?.removeViewImmediate(existing.first) } catch (_: Exception) {}
+            }
+            return
+        }
+        if (existing?.second == pill) return
+        val radius = InstagramFloatingTabBar.cornerRadius(
+            InstagramGeometrySample(pill.left, pill.top, pill.right, pill.bottom))
+        val params = layoutParams(pill, "AwayDoomscrollin Instagram floating bar corners",
+            touchable = false, belowKeyboard = true)
+        try {
+            if (existing == null) {
+                val view = PillCornersView(service, radius).apply {
+                    importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+                }
+                manager?.addView(view, params)
+                floatingCornerWindow = view to Rect(pill)
+            } else {
+                (existing.first as? PillCornersView)?.radius = radius
+                existing.first.invalidate()
+                manager?.updateViewLayout(existing.first, params)
+                floatingCornerWindow = existing.first to Rect(pill)
+            }
+        } catch (e: Exception) {
+            Log.e(TAG, "Failed to place floating bar corners $pill", e)
+        }
+    }
+
+    private class PillCornersView(context: android.content.Context, var radius: Float) : View(context) {
+        private val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.BLACK
+            style = android.graphics.Paint.Style.FILL
+        }
+        private val path = android.graphics.Path()
+        private val box = android.graphics.RectF()
+
+        override fun onDraw(canvas: android.graphics.Canvas) {
+            box.set(0f, 0f, width.toFloat(), height.toFloat())
+            path.reset()
+            // Even-odd: the rectangle minus the pill's rounded shape, i.e. the
+            // four corners only.
+            path.fillType = android.graphics.Path.FillType.EVEN_ODD
+            path.addRect(box, android.graphics.Path.Direction.CW)
+            path.addRoundRect(box, radius, radius, android.graphics.Path.Direction.CW)
+            canvas.drawPath(path, paint)
+        }
+    }
+
+    private fun curtainWindowBounds(bounds: Rect, screen: InstagramScreen? = null): Rect {
+        val railed = sideNavigation?.let { rail ->
+            val visible = InstagramSideNavigation.excludeRail(
+                InstagramGeometrySample(bounds.left, bounds.top, bounds.right, bounds.bottom),
+                InstagramGeometrySample(rail.left, rail.top, rail.right, rail.bottom))
+            Rect(visible.left, visible.top, visible.right, visible.bottom)
+        } ?: bounds
+        val cover = floatingCover(railed, screen) ?: return railed
+        return Rect(cover.curtain.left, cover.curtain.top, cover.curtain.right, cover.curtain.bottom)
     }
 
     fun suspendForNotificationShade() {
@@ -881,6 +1035,17 @@ internal class InstagramFeedOverlayController(
         isEnglish: Boolean,
         forceRelayout: Boolean = false
     ): Boolean {
+        val shown = showCurtainWindow(bounds, screen, isEnglish, forceRelayout)
+        if (shown && bounds != null) updateFloatingPieces(screen, bounds)
+        return shown
+    }
+
+    private fun showCurtainWindow(
+        bounds: Rect?,
+        screen: InstagramScreen,
+        isEnglish: Boolean,
+        forceRelayout: Boolean
+    ): Boolean {
         // Support log: the caller's reason for this show; plain recognition otherwise.
         supportReasonInFlight = supportReason ?: "screen"
         supportReason = null
@@ -914,7 +1079,7 @@ internal class InstagramFeedOverlayController(
                     Log.e(TAG, "WindowManager is null")
                     return false
                 }
-                wm.addView(view, layoutParams(curtainWindowBounds(bounds), touchable = true,
+                wm.addView(view, layoutParams(curtainWindowBounds(bounds, screen), touchable = true,
                     belowKeyboard = screen == InstagramScreen.EXPLORE))
                 overlay = view
                 currentBounds = Rect(bounds)
@@ -969,7 +1134,7 @@ internal class InstagramFeedOverlayController(
             }
             return try {
                 val wm = windowManager ?: return false
-                wm.updateViewLayout(existing, layoutParams(curtainWindowBounds(bounds), touchable = true,
+                wm.updateViewLayout(existing, layoutParams(curtainWindowBounds(bounds, screen), touchable = true,
                     belowKeyboard = screen == InstagramScreen.EXPLORE))
                 if (!boundsChanged) lastForcedLayoutAtMs = android.os.SystemClock.uptimeMillis()
                 else lastForcedLayoutAtMs = 0L
@@ -1114,9 +1279,10 @@ internal class InstagramFeedOverlayController(
         messageTextView = null
         detailTextView = null
         shieldContent = null
-        // The split Strict-profile lower pieces only complement the primary
-        // curtain; they must never outlive it.
+        // The split Strict-profile lower pieces and the floating-bar pieces
+        // only complement the primary curtain; they must never outlive it.
         updateStrictProfilePieceGuards(emptyList())
+        updateFloatingPieces(null, null)
         if (park && parkBounds != null && !parkBounds.isEmpty) {
             val parked = try {
                 windowManager?.updateViewLayout(view,
@@ -1176,6 +1342,7 @@ internal class InstagramFeedOverlayController(
         updateReelsTabGuard(null)
         hideReelsSlipCover()
         updateStrictProfilePieceGuards(emptyList())
+        updateFloatingPieces(null, null)
         // The language flag is unused when every guard window is cleared.
         updateEntryGuards(emptyList(), isEnglish = false)
         updateNavigationGuards(emptyMap())

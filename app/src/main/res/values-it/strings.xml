@@ -77,6 +77,7 @@
     <string name="main_protection_mode">Modalità di protezione</string>
     <string name="main_balanced_2">Equilibrata</string>
     <string name="main_strict_2">Rigorosa</string>
+    <string name="main_mode_recommended">Consigliata</string>
     <string name="main_turn_on_protection">Attiva la protezione</string>
     <string name="main_accessibility_is_required_for_protection_notific">L\'accessibilità è necessaria per la protezione. Le notifiche sono facoltative.</string>
     <string name="main_used_to_detect_protected_apps_and">Serve a rilevare le app protette, coprire il feed o riportarti a una schermata sicura.</string>
@@ -430,7 +431,7 @@
         <item quantity="other">Hai raggiunto il livello %1$s con una serie di almeno %2$d giorni.</item>
     </plurals>
     <string name="release_notice_title">Novità della versione %1$s</string>
-    <string name="release_notice_body">• L\'app ora è disponibile anche in francese, italiano, spagnolo, russo e coreano.\n\n• Instagram: attiva Apri sui messaggi nella scheda App e Instagram si aprirà direttamente sui tuoi messaggi.\n\n• La copertura sparisce molto più in fretta quando apri i messaggi, un profilo o le notifiche, e il feed viene coperto prima quando torni indietro.\n\n• Equilibrata: le tue storie non vengono più coperte per un attimo, e toccando Home tornano le storie e la barra in alto.\n\n• Le notifiche di stato vibrano solo quando la protezione si interrompe.\n\n• YouTube: uno Short aperto da un canale o da un elenco non si chiude più subito.\n\n• Se il telefono interrompe la protezione in background, ora una notifica te lo segnala entro circa un minuto.</string>
+    <string name="release_notice_body">• Corretto: su Instagram il feed si vedeva intorno alla nuova barra delle schede. Ora la copertura la circonda nella Home, in Esplora e, in modalità Rigorosa, sui profili.\n\n• Corretto: in modalità Equilibrata, un Reel aperto da un link in un\'altra app o da una storia si chiudeva subito. Se passi al successivo, torni comunque indietro.\n\n• Corretto: i passaggi per creare un nuovo account Instagram venivano coperti, e la scelta della copertina delle tue storie in evidenza si chiudeva subito.\n\n• Aggiunto: durante la configurazione, sotto la modalità Rigorosa compare l\'indicazione «Consigliata».\n\n• Migliorato: quando il telefono interrompe la protezione, il registro di diagnostica ora ne conserva il motivo completo.</string>
     <string name="release_notice_thanks">Grazie a tutti quelli che ci hanno scritto per chiedere assistenza. Molte di queste novità sono nate dalle vostre segnalazioni.</string>
     <string name="main_feedback_reply_note">Di solito rispondiamo entro un giorno, all\'indirizzo da cui invii questa email. Controlla quella casella, e lo spam, per non perdere la risposta.</string>
     <string name="main_feedback_attach_log">Allega il registro di diagnostica (consigliato)</string>

@@ -1,0 +1,8 @@
+Düzeltildi
+• Instagram: Yeni alt çubuğun çevresinde akışın görünmesi düzeltildi (Ana Sayfa, Keşfet, Sert modda profiller).
+• Dengeli: Başka uygulamadaki bağlantıdan ya da bir hikâyeden açılan Reel'in hemen kapanması düzeltildi.
+• Instagram: Kayıt adımlarının perdelenmesi ve öne çıkan kapağı seçerken ekranın kapanması düzeltildi.
+Eklendi
+• Kurulumda Sert modun altına "Önerilen" etiketi eklendi.
+İyileştirildi
+• Telefon korumayı durdurduğunda sorun giderme kaydı nedeni artık eksiksiz yazıyor.

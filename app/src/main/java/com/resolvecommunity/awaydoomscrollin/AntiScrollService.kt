@@ -51,6 +51,17 @@ class AntiScrollService : AccessibilityService() {
         private const val PROFILE_ALLOWED_DEPARTURE_QUIET_MS = 450L
         private const val DIRECT_DETAILS_LAUNCH_PENDING_MS = 1_200L
         private const val DIRECT_REEL_LAUNCH_PENDING_MS = 1_500L
+        /**
+         * A Reel opened this soon after the Story was last seen came from that
+         * Story: Story, then its menu, then "Watch full reel" took 4.5 s on
+         * the S23. Only a single-Reel viewer with Back qualifies.
+         */
+        private const val STORY_REEL_INTENT_MS = 10_000L
+        /**
+         * A Reel shown this soon after Instagram's link handler opened was
+         * opened from a link (S23: ClipsUrlHandlerActivity, viewer ~1 s later).
+         */
+        private const val LINK_REEL_INTENT_MS = 5_000L
         private const val DIRECT_DETAILS_FALLBACK_BACK_MS = 180L
         private const val DIRECT_DETAILS_GUARD_SETTLE_MS = 320L
         private const val DIRECT_REEL_INTENT_DEBOUNCE_MS = 250L
@@ -706,6 +717,8 @@ private const val KEY_SAVED_HOME_CURTAIN_TOP = "instagram_home_curtain_top"
     private var directDetailsLaunchPendingUntil = 0L
     private var directDetailsFallbackBackAt = 0L
     private var directReelLaunchPendingUntil = 0L
+    private var instagramStoryReelIntentUntil = 0L
+    private var instagramLinkReelIntentUntil = 0L
     private var directReelIntentDebounceUntil = 0L
     private var instagramReelsTabTapUntil = 0L
     private var youtubeShortsTabClickUntil = 0L
@@ -1985,6 +1998,11 @@ private const val KEY_SAVED_HOME_CURTAIN_TOP = "instagram_home_curtain_top"
             click?.recycle()
             clearNodeLookupCache()
             val elapsed = SystemClock.uptimeMillis() - started
+            // Every scan that still sees the Story keeps its Reel intent fresh:
+            // the state machine reports the Story only once, on entry.
+            if (lastInstagramScreen == InstagramScreen.STORY) {
+                instagramStoryReelIntentUntil = SystemClock.uptimeMillis() + STORY_REEL_INTENT_MS
+            }
             if (ProtectionFlightRecorder.ENABLED) {
                 val curtain = instagramOverlay.visibleCurtain()
                 val signature = "$lastInstagramScreen/$currentInstagramWindowId/" +
@@ -2551,6 +2569,14 @@ private const val KEY_SAVED_HOME_CURTAIN_TOP = "instagram_home_curtain_top"
             return
         }
         val eventNow = SystemClock.uptimeMillis()
+        if (event.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED &&
+            InstagramBalancedReelIngressPolicy.isLinkHandler(event.className?.toString())) {
+            // A link tapped in another app (browser, chat) opens Instagram's
+            // URL handler activity: the Reel that follows was chosen on purpose.
+            instagramLinkReelIntentUntil = eventNow + LINK_REEL_INTENT_MS
+            if (ProtectionFlightRecorder.ENABLED) ProtectionFlightRecorder.record(this,
+                "instagram.link.intent", "class=${event.className}")
+        }
         if (event.eventType == AccessibilityEvent.TYPE_VIEW_CLICKED ||
             event.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED ||
             event.eventType == AccessibilityEvent.TYPE_WINDOWS_CHANGED) {
@@ -4952,7 +4978,10 @@ private const val KEY_SAVED_HOME_CURTAIN_TOP = "instagram_home_curtain_top"
             instagramReelShadeHold.clear()
             null
         }
-        if (shadeOrigin == null && !instagramReelsSession.watching &&
+        // A Reel opened from a link replaces whatever Instagram showed last; the
+        // remembered Home or Explore is not where it came from.
+        val linkIntentPending = SystemClock.uptimeMillis() < instagramLinkReelIntentUntil
+        if (shadeOrigin == null && !instagramReelsSession.watching && !linkIntentPending &&
             InstagramNotificationShadePolicy.isProtectedFeedOrigin(lastInstagramScreen)) {
             instagramReelsSession.observe(mode,
                 viewerVisible = true, feedEntry = true)
@@ -4999,7 +5028,9 @@ private const val KEY_SAVED_HOME_CURTAIN_TOP = "instagram_home_curtain_top"
             mainTabBarVisible = mainTabBarVisible,
             actionBarBackVisible = hasFastActionBarBack(root) || hasReelViewerStartBack(root),
             directIntentPending = now < directReelLaunchPendingUntil,
-            notificationItemWatching = instagramBalancedNotificationPostWatching
+            notificationItemWatching = instagramBalancedNotificationPostWatching,
+            storyIntentPending = now < instagramStoryReelIntentUntil,
+            linkIntentPending = linkIntentPending
         )
         if (ingress == InstagramBalancedReelIngress.NONE) {
             if (ProtectionFlightRecorder.ENABLED) ProtectionFlightRecorder.record(this,
@@ -5032,6 +5063,8 @@ private const val KEY_SAVED_HOME_CURTAIN_TOP = "instagram_home_curtain_top"
         hideInstagramContentOverlay()
         cancelInstagramExit()
         directReelLaunchPendingUntil = 0L
+        instagramStoryReelIntentUntil = 0L
+        instagramLinkReelIntentUntil = 0L
         instagramBalancedProfileReelIntentWindowId = -1
         instagramBalancedProfileReelIntentUntil = 0L
         instagramBalancedCollectionReelIntentWindowId = -1
@@ -10063,9 +10096,14 @@ private const val KEY_SAVED_HOME_CURTAIN_TOP = "instagram_home_curtain_top"
                         bounds.height() <= dp(120)
                 }
 
-        val barTop = attachedBounds("tab_bar")
+        val bar = attachedBounds("tab_bar")
             .filter { it.width() >= window.width() / 2 }
-            .minOfOrNull { it.top }
+            .minByOrNull { it.top }
+        val barTop = bar?.top
+        // Instagram 457's floating pill: the tab_bar node still spans the old
+        // full-width strip, so the pill is measured from its tabs.
+        instagramOverlay.updateFloatingTabBar(barTop, bar?.let { floatingTabPill(it, ::attachedBounds) },
+            window.bottom)
         // Large-screen layout: the tabs live in a side rail, so the lower tabs
         // are not a bottom bar. Nothing but system buttons sits at the bottom.
         val sideRail = if (barTop == null) instagramSideRail(root, window) else null
@@ -10094,6 +10132,20 @@ private const val KEY_SAVED_HOME_CURTAIN_TOP = "instagram_home_curtain_top"
             fallbackInset = dp(48),
             contentBottom = profileContentBottom
         )
+    }
+
+    private fun floatingTabPill(bar: Rect, attachedBounds: (String) -> List<Rect>): Rect? {
+        val tabs = listOf("feed_tab", "clips_tab", "direct_tab", "search_tab", "profile_tab")
+            .flatMap(attachedBounds)
+            .filter { it.top >= bar.top && it.bottom <= bar.bottom }
+        if (tabs.size < 2) return null
+        val pill = InstagramFloatingTabBar.pill(
+            InstagramGeometrySample(bar.left, bar.top, bar.right, bar.bottom),
+            InstagramGeometrySample(tabs.minOf { it.left }, tabs.minOf { it.top },
+                tabs.maxOf { it.right }, tabs.maxOf { it.bottom }),
+            resources.displayMetrics.density
+        ) ?: return null
+        return Rect(pill.left, pill.top, pill.right, pill.bottom)
     }
 
     private val instagramSideRailProbe = InstagramSideRailProbe()
@@ -10393,6 +10445,10 @@ private const val KEY_SAVED_HOME_CURTAIN_TOP = "instagram_home_curtain_top"
         windowId: Int
     ): InstagramProtectionDecision {
         val previous = instagramStateMachine.currentScreen
+        if (screen == InstagramScreen.STORY) {
+            // Refreshed by every Story frame; see InstagramBalancedReelIngress.STORY_REEL.
+            instagramStoryReelIntentUntil = SystemClock.uptimeMillis() + STORY_REEL_INTENT_MS
+        }
         if (screen == InstagramScreen.SAVED_COLLECTION &&
             (previous == InstagramScreen.EXPLORE || previous == InstagramScreen.HOME_FEED)) {
             // Its bookmark button opened Saved; Back returns to this feed.
@@ -11048,6 +11104,8 @@ private const val KEY_SAVED_HOME_CURTAIN_TOP = "instagram_home_curtain_top"
         resetInstagramProtectionState()
         instagramStateMachine.reset()
         lastInstagramScreen = InstagramScreen.UNKNOWN
+        instagramStoryReelIntentUntil = 0L
+        instagramLinkReelIntentUntil = 0L
         lastVerifiedInstagramCurtain = null
         instagramOverlay.hideAll()
     }

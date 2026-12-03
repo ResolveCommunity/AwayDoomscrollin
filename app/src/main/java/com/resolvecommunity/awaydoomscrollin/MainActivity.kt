@@ -2516,9 +2516,12 @@ private fun OnboardingProtectionModeSelector(
         )
         Spacer(modifier = Modifier.height(6.dp))
         // Same segmented style as the Apps tab and the Analytics periods.
+        // Both segments take the height of the taller one, so the line under
+        // Strict does not leave the Balanced box shorter.
         Row(
             modifier = Modifier
                 .fillMaxWidth()
+                .height(IntrinsicSize.Min)
                 .background(Color.White.copy(alpha = 0.035f), RoundedCornerShape(10.dp))
                 .padding(3.dp)
                 .selectableGroup(),
@@ -2533,6 +2536,7 @@ private fun OnboardingProtectionModeSelector(
                 Box(
                     modifier = Modifier
                         .weight(1f)
+                        .fillMaxHeight()
                         .heightIn(min = 38.dp)
                         .clip(RoundedCornerShape(8.dp))
                         .background(if (selected) accent.copy(alpha = 0.14f) else Color.Transparent)
@@ -2549,12 +2553,27 @@ private fun OnboardingProtectionModeSelector(
                         .padding(horizontal = 8.dp, vertical = 8.dp),
                     contentAlignment = Alignment.Center
                 ) {
-                    Text(
-                        text = label,
-                        fontSize = 12.sp,
-                        fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
-                        color = if (selected) accent else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.62f)
-                    )
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text(
+                            text = label,
+                            fontSize = 12.sp,
+                            fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
+                            color = if (selected) accent else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.62f)
+                        )
+                        // Owner decision (2026-11-29): setup recommends Strict for
+                        // breaking the habit. Plain text, no badge; the default
+                        // mode stays Balanced.
+                        if (option == ProtectionMode.STRICT) {
+                            Text(
+                                text = AppText.get(R.string.main_mode_recommended),
+                                fontSize = 9.5.sp,
+                                lineHeight = 12.sp,
+                                textAlign = TextAlign.Center,
+                                color = if (selected) accent.copy(alpha = 0.8f)
+                                else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f)
+                            )
+                        }
+                    }
                 }
             }
         }

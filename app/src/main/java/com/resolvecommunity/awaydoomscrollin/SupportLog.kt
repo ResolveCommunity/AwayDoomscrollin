@@ -61,21 +61,45 @@ internal data class SupportLogEntry(
         append('|')
         append(event.code)
         append('|')
-        append(fields.entries.joinToString(";") { (key, value) -> "${cleanKey(key)}=${cleanValue(value)}" })
+        append(fields.entries.joinToString(";") { (key, value) ->
+            val cleanedKey = cleanKey(key)
+            "$cleanedKey=${cleanField(cleanedKey, value)}"
+        })
     }
 
     companion object {
         private val valuePattern = Regex("[^A-Za-z0-9_.,:-]")
 
+        /**
+         * Android's exit description (`desc`) is the only value that needs
+         * more room: vendors write codes such as `4012KM:115,45J:100(...)` and
+         * the 40-character cut left a realme kill reason unreadable
+         * (2026-11-27). It keeps brackets and a few symbols and 120 characters;
+         * the field separators `;`, `=` and `|` stay out. Package names in it
+         * are reduced by [SupportDiagnostics.exitDescription] first.
+         */
+        private val descriptionPattern = Regex("[^A-Za-z0-9_.,:()\\[\\]/#%+-]")
+        const val DESCRIPTION_KEY = "desc"
+        const val DESCRIPTION_MAX = 120
+
         fun cleanKey(key: String): String = key.replace(Regex("[^a-z]"), "").take(16)
 
         fun cleanValue(value: String): String = value.replace(valuePattern, "").take(40)
+
+        fun cleanDescription(value: String): String =
+            value.replace(descriptionPattern, "").take(DESCRIPTION_MAX)
+
+        fun cleanField(key: String, value: String): String =
+            if (key == DESCRIPTION_KEY) cleanDescription(value) else cleanValue(value)
 
         fun of(timeMs: Long, event: SupportEvent, fields: Map<String, Any?> = emptyMap()): SupportLogEntry =
             SupportLogEntry(
                 timeMs, event,
                 fields.entries.filter { it.value != null }
-                    .associate { (key, value) -> cleanKey(key) to cleanValue(value.toString()) }
+                    .associate { (key, value) ->
+                        val cleanedKey = cleanKey(key)
+                        cleanedKey to cleanField(cleanedKey, value.toString())
+                    }
                     .filterKeys { it.isNotEmpty() })
 
         fun decode(line: String): SupportLogEntry? {
@@ -85,7 +109,8 @@ internal data class SupportLogEntry(
             val time = parts[0].toLongOrNull() ?: return null
             val event = SupportEvent.fromCode(parts[1]) ?: return null
             val fields = parts[2].split(';').filter { '=' in it }.associate {
-                cleanKey(it.substringBefore('=')) to cleanValue(it.substringAfter('='))
+                val key = cleanKey(it.substringBefore('='))
+                key to cleanField(key, it.substringAfter('='))
             }
             return SupportLogEntry(time, event, fields)
         }

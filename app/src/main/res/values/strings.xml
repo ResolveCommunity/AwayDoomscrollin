@@ -77,6 +77,7 @@
     <string name="main_protection_mode">Protection mode</string>
     <string name="main_balanced_2">Balanced</string>
     <string name="main_strict_2">Strict</string>
+    <string name="main_mode_recommended">Recommended</string>
     <string name="main_turn_on_protection">Turn on protection</string>
     <string name="main_accessibility_is_required_for_protection_notific">Accessibility is required for protection. Notifications are optional.</string>
     <string name="main_used_to_detect_protected_apps_and">Used to detect protected apps and show the curtain or return you to a safe screen.</string>
@@ -425,7 +426,7 @@
         <item quantity="other">You reached Tier %1$s with a streak of %2$d days or more.</item>
     </plurals>
     <string name="release_notice_title">What\'s new in %1$s</string>
-    <string name="release_notice_body">• The app is now available in French, Italian, Spanish, Russian and Korean.\n\n• Instagram: turn on Open in Messages in the Apps tab and Instagram starts on your messages.\n\n• Curtains lift much faster when you open Messages, a profile or your notifications, and cover the feed sooner when you go back.\n\n• Balanced: your Stories are no longer covered for a moment, and tapping Home brings Stories and the top bar back.\n\n• Status notifications vibrate only when protection stops.\n\n• YouTube: a Short opened from a channel or a list no longer closes at once.\n\n• If your phone stops protection in the background, a notification now tells you within about a minute.</string>
+    <string name="release_notice_body">• Fixed: on Instagram, the feed showed around the new tab bar. The curtain now wraps it on Home, on Explore and, in Strict, on profiles.\n\n• Fixed: in Balanced, a Reel opened from a link in another app or from a Story closed at once. Swiping to the next one still takes you back.\n\n• Fixed: the steps for creating a new Instagram account were covered, and choosing a cover for your own highlight closed at once.\n\n• Added: a \"Recommended\" label under Strict in setup.\n\n• Improved: when your phone stops protection, the troubleshooting log now keeps the full reason.</string>
     <string name="release_notice_thanks">Thank you to everyone who sent us a support request. Many of these changes came from your reports.</string>
     <string name="main_feedback_reply_note">We usually reply within a day, to the email address you send this from. Please keep an eye on that inbox, and on Spam, so you don\'t miss it.</string>
     <string name="main_feedback_attach_log">Attach the troubleshooting log (recommended)</string>
